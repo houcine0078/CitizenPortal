@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:color="http://www.omg.org/spec/BPMN/non-normative/color/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1aggjm8" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.51.1" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="certificate-of-residence" name="Certificate of Residence Workflow" isExecutable="true">
+    <bpmn:extensionElements />
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_0unl9jv</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:sequenceFlow id="Flow_0unl9jv" sourceRef="StartEvent_1" targetRef="Activity_1pv31v0" />
+    <bpmn:serviceTask id="Activity_1pv31v0" name="Verify Identity &#38; Records">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="verify-identity" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0unl9jv</bpmn:incoming>
+      <bpmn:outgoing>Flow_1j8kxqf</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_1a7phz0" name="Records Clear?">
+      <bpmn:incoming>Flow_1j8kxqf</bpmn:incoming>
+      <bpmn:outgoing>Flow_05aofgg</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12c9h1d</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1j8kxqf" sourceRef="Activity_1pv31v0" targetRef="Gateway_1a7phz0" />
+    <bpmn:endEvent id="Event_1cs77j0" name="Request Rejected">
+      <bpmn:incoming>Flow_05aofgg</bpmn:incoming>
+      <bpmn:incoming>Flow_0a46tcy</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_05aofgg" sourceRef="Gateway_1a7phz0" targetRef="Event_1cs77j0">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=identityVerified = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12c9h1d" sourceRef="Gateway_1a7phz0" targetRef="Activity_1ynbeja">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=identityVerified = true
+</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="Activity_1ynbeja" name="Moqadem Verification">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="moqadem_group" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_12c9h1d</bpmn:incoming>
+      <bpmn:outgoing>Flow_0s2fmv9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_1ngg7hw" name="Moqadem approved ?">
+      <bpmn:incoming>Flow_0s2fmv9</bpmn:incoming>
+      <bpmn:outgoing>Flow_0a46tcy</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1bn9iyt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_0s2fmv9" sourceRef="Activity_1ynbeja" targetRef="Gateway_1ngg7hw" />
+    <bpmn:sequenceFlow id="Flow_0a46tcy" sourceRef="Gateway_1ngg7hw" targetRef="Event_1cs77j0">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=moqademApproved = false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1bn9iyt" sourceRef="Gateway_1ngg7hw" targetRef="Activity_1xisjjx">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=moqademApproved = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="Activity_1xisjjx" name="Caïd Digital Signature">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="caid_group" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1bn9iyt</bpmn:incoming>
+      <bpmn:outgoing>Flow_196qz3y</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_196qz3y" sourceRef="Activity_1xisjjx" targetRef="Activity_12prjaq" />
+    <bpmn:serviceTask id="Activity_12prjaq" name="Generate Signed PDF">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="generate-pdf" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_196qz3y</bpmn:incoming>
+      <bpmn:outgoing>Flow_1jiz6mk</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_08a0kzh" name="Certificate Emailed to Citizen">
+      <bpmn:incoming>Flow_1jiz6mk</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1jiz6mk" sourceRef="Activity_12prjaq" targetRef="Event_08a0kzh" />
+    <bpmn:textAnnotation id="TextAnnotation_0fey34s">
+      <bpmn:text>Citizen Submits Request</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0fcpa7i" associationDirection="None" sourceRef="StartEvent_1" targetRef="TextAnnotation_0fey34s" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="certificate-of-residence">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="122" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0r9med3_di" bpmnElement="Activity_1pv31v0">
+        <dc:Bounds x="240" y="210" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1a7phz0_di" bpmnElement="Gateway_1a7phz0" isMarkerVisible="true">
+        <dc:Bounds x="395" y="225" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="381" y="201" width="77" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1cs77j0_di" bpmnElement="Event_1cs77j0">
+        <dc:Bounds x="632" y="232" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="606" y="208" width="88" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_18frtgq_di" bpmnElement="Activity_1ynbeja">
+        <dc:Bounds x="330" y="330" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1ngg7hw_di" bpmnElement="Gateway_1ngg7hw" isMarkerVisible="true">
+        <dc:Bounds x="475" y="345" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="472" y="402" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0rvk1i5_di" bpmnElement="Activity_1xisjjx">
+        <dc:Bounds x="580" y="330" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_15rhtwi_di" bpmnElement="Activity_12prjaq">
+        <dc:Bounds x="750" y="330" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_08a0kzh_di" bpmnElement="Event_08a0kzh">
+        <dc:Bounds x="912" y="352" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="886" y="395" width="89" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_0fcpa7i_di" bpmnElement="Association_0fcpa7i">
+        <di:waypoint x="188" y="140" />
+        <di:waypoint x="280" y="139" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_0fey34s_di" bpmnElement="TextAnnotation_0fey34s" bioc:stroke="#831311" bioc:fill="#ffcdd2" color:background-color="#ffcdd2" color:border-color="#831311">
+        <dc:Bounds x="280" y="118" width="103.44234473118479" height="43" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0unl9jv_di" bpmnElement="Flow_0unl9jv">
+        <di:waypoint x="188" y="140" />
+        <di:waypoint x="210" y="140" />
+        <di:waypoint x="210" y="250" />
+        <di:waypoint x="240" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1j8kxqf_di" bpmnElement="Flow_1j8kxqf">
+        <di:waypoint x="340" y="250" />
+        <di:waypoint x="395" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05aofgg_di" bpmnElement="Flow_05aofgg">
+        <di:waypoint x="445" y="250" />
+        <di:waypoint x="632" y="250" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12c9h1d_di" bpmnElement="Flow_12c9h1d">
+        <di:waypoint x="420" y="275" />
+        <di:waypoint x="420" y="303" />
+        <di:waypoint x="380" y="303" />
+        <di:waypoint x="380" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0a46tcy_di" bpmnElement="Flow_0a46tcy">
+        <di:waypoint x="500" y="345" />
+        <di:waypoint x="500" y="307" />
+        <di:waypoint x="650" y="307" />
+        <di:waypoint x="650" y="268" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0s2fmv9_di" bpmnElement="Flow_0s2fmv9">
+        <di:waypoint x="430" y="370" />
+        <di:waypoint x="475" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1bn9iyt_di" bpmnElement="Flow_1bn9iyt">
+        <di:waypoint x="525" y="370" />
+        <di:waypoint x="580" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_196qz3y_di" bpmnElement="Flow_196qz3y">
+        <di:waypoint x="680" y="370" />
+        <di:waypoint x="750" y="370" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1jiz6mk_di" bpmnElement="Flow_1jiz6mk">
+        <di:waypoint x="850" y="370" />
+        <di:waypoint x="912" y="370" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

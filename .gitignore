@@ -1,0 +1,17 @@
+# Maven & Java build outputs
+target/
+*.jar
+*.war
+*.ear
+
+# IDE & OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs & local environment secrets
+logs/
+*.log
+camunda-local/.env
